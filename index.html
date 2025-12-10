@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <title>SPA Demo</title>
+  <style>
+    body { font-family: sans-serif; margin: 0; padding: 0; }
+    nav { background: #333; padding: 10px; }
+    nav a { color: white; margin-right: 15px; text-decoration: none; }
+    nav a:hover { text-decoration: underline; }
+    #content { padding: 20px; }
+  </style>
+</head>
+<body>
+  <nav>
+    <a href="/" data-link>Главная</a>
+    <a href="/about" data-link>О нас</a>
+    <a href="/contacts" data-link>Контакты</a>
+  </nav>
+
+  <div id="content">Загрузка...</div>
+
+  <script>
+    // --- Данные страниц ---
+    const pages = {
+      "/": `<h1>Главная</h1><p>Добро пожаловать на наш сайт!</p>`,
+      "/about": `<h1>О нас</h1><p>Здесь информация о компании.</p>`,
+      "/contacts": `<h1>Контакты</h1><p>Email: example@mail.com</p>`
+    };
+
+    const content = document.getElementById("content");
+
+    // --- Функция загрузки страницы ---
+    function loadPage(path) {
+      content.innerHTML = pages[path] || `<h1>404</h1><p>Страница не найдена</p>`;
+    }
+
+    // --- Перехват кликов по ссылкам ---
+    document.addEventListener("click", (e) => {
+      if (e.target.matches('[data-link]')) {
+        e.preventDefault();
+        const url = e.target.getAttribute("href");
+        history.pushState({ path: url }, "", url);
+        loadPage(url);
+      }
+    });
+
+    // --- Обработка кнопок назад/вперёд ---
+    window.addEventListener("popstate", (event) => {
+      const path = event.state?.path || "/";
+      loadPage(path);
+    });
+
+    // --- Первичная загрузка ---
+    loadPage(location.pathname);
+  </script>
+</body>
+</html>
